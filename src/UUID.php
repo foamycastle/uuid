@@ -133,9 +133,8 @@ abstract class UUID implements UUIDInterface
         if (bccomp($integer, '340282366920938463463374607431768211455') === 1) {
             throw new \InvalidArgumentException('Integer exceeds 128 bits');
         }
-
-        if ($integer==''){
-            throw new \InvalidArgumentException('integer cannot be empty');
+        if(preg_match('/^\d+$/', $integer) !== 1) {
+            throw new \InvalidArgumentException('Integer contains illegal characters');
         }
 
         $bytes = '';
