@@ -32,7 +32,6 @@ abstract class UUID implements UUIDInterface
 
     public static function V3(string $namespace, string $name):UUIDInterface
     {
-        self::namespaceValidate($namespace);
         self::nameValidate($name);
         return new V3Builder($namespace, $name)->build();
     }
@@ -43,7 +42,6 @@ abstract class UUID implements UUIDInterface
 
     public static function V5(string $namespace, string $name):UUIDInterface
     {
-        self::namespaceValidate($namespace);
         self::nameValidate($name);
         return new V5Builder($namespace, $name)->build();
     }
@@ -58,26 +56,9 @@ abstract class UUID implements UUIDInterface
 
     public static function V8(string $namespace, string $name):UUIDInterface
     {
-        self::namespaceValidate($namespace);
         self::nameValidate($name);
 
         return new V8Builder($namespace, $name)->build();
-    }
-
-    private static function namespaceValidate(string $namespace):void
-    {
-        if($namespace===''){
-            throw new \InvalidArgumentException('namespace cannot be empty');
-        }
-        if(strlen($namespace)!==32){
-            $namespace = str_replace("-","",$namespace);
-            if(strlen($namespace)!==32) {
-                throw new \InvalidArgumentException('namespace must be 32 hex characters');
-            }
-        }
-        if(preg_match('/^[0-9a-fA-F]{32}\z/',$namespace)!=1){
-            throw new \InvalidArgumentException('hash generator namespace must be 32 hex characters');
-        }
     }
 
     public static function Max():UUIDInterface
