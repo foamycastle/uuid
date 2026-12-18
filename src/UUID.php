@@ -119,7 +119,7 @@ abstract class UUID implements UUIDInterface
 
     function toURN(): string
     {
-        return "urn:uuid: ".$this;
+        return "urn:uuid:".$this;
     }
 
     public static function fromString(string $chars):UUIDInterface
