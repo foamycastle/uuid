@@ -13,7 +13,8 @@ interface UUIDInterface extends \Stringable
 {
     function toBytes():string;
     function toHex():string;
+    function toInteger():string;
     function toURN():string;
     function getVersion(): int;
-    function next():UUIDInterface;
+
 }
