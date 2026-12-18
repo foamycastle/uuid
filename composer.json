@@ -1,0 +1,14 @@
+{
+  "name": "foamycastle/uuid",
+  "description": "A library that generates RFC 9562-compliant UUID strings",
+  "license": ["MIT"],
+  "require": {
+    "php": "^8.4",
+    "ext-bcmath": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Foamycastle\\UUID\\": "src"
+    }
+  }
+}
