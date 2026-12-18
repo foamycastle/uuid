@@ -105,6 +105,15 @@ abstract class UUID implements UUIDInterface
         return "urn:uuid:".$this;
     }
 
+    function toInteger(): string
+    {
+        $n=new Number(0);
+        foreach (str_split($this->toBytes()) as $byte) {
+            $n = $n * 256 + ord($byte);
+        }
+        return $n;
+    }
+
     public static function fromString(string $chars):UUIDInterface
     {
 
