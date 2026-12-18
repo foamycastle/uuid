@@ -12,7 +12,7 @@ namespace Foamycastle\UUID;
 use BcMath\Number;
 use Foamycastle\UUID\Generator\DataGenerator;
 
-abstract readonly class HashGenerator implements DataGenerator
+abstract class HashGenerator implements DataGenerator
 {
     public const string HASH_DNS='6ba7b8109dad11d180b400c04fd430c8';
     public const string HASH_URL='6ba7b8119dad11d180b400c04fd430c8';

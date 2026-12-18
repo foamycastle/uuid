@@ -11,7 +11,7 @@ namespace Foamycastle\UUID\Generator\Hash;
 
 use Foamycastle\UUID\HashGenerator;
 
-readonly class MD5HashGenerator extends HashGenerator
+class MD5HashGenerator extends HashGenerator
 {
     public const ALGO = "md5";
 }
