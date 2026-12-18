@@ -60,10 +60,6 @@ class UUIDValue extends UUID
             }
         }
     }
-    public static function fromBytes(string $bytes): UUIDInterface
-    {
-        parent::fromBytes($bytes);
-    }
 
     function getVersion(): int
     {
@@ -74,8 +70,4 @@ class UUIDValue extends UUID
         return ord($this->bytes[8])>>6;
     }
 
-    function next(): UUIDInterface
-    {
-        return $this;
-    }
 }
