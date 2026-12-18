@@ -11,43 +11,49 @@ namespace Foamycastle\UUID;
 
 
 use BcMath\Number;
+use Foamycastle\UUID\Builder\V1Builder;
+use Foamycastle\UUID\Builder\V3Builder;
+use Foamycastle\UUID\Builder\V4Builder;
+use Foamycastle\UUID\Builder\V5Builder;
+use Foamycastle\UUID\Builder\V6Builder;
+use Foamycastle\UUID\Builder\V7Builder;
+use Foamycastle\UUID\Builder\V8Builder;
 
 abstract class UUID implements UUIDInterface
 {
 
     protected string $bytes;
+    protected UUIDBuilderInterface $builder;
 
     public static function V1():UUIDInterface
     {
-        return new UUIDv1();
+        return new V1Builder()->build();
     }
 
     public static function V3(string $namespace, string $name):UUIDInterface
     {
         self::namespaceValidate($namespace);
         self::nameValidate($name);
-
-        return new UUIDv3(self::namespaceCleanser($namespace), $name);
+        return new V3Builder($namespace, $name)->build();
     }
     public static function V4():UUIDInterface
     {
-        return new UUIDv4();
+        return new V4Builder()->build();
     }
 
     public static function V5(string $namespace, string $name):UUIDInterface
     {
         self::namespaceValidate($namespace);
         self::nameValidate($name);
-
-        return new UUIDv5(self::namespaceCleanser($namespace), $name);
+        return new V5Builder($namespace, $name)->build();
     }
     public static function V6():UUIDInterface
     {
-        return new UUIDv6();
+        return new V6Builder()->build();
     }
     public static function V7():UUIDInterface
     {
-        return new UUIDv7();
+        return new V7Builder()->build();
     }
 
     public static function V8(string $namespace, string $name):UUIDInterface
@@ -55,7 +61,7 @@ abstract class UUID implements UUIDInterface
         self::namespaceValidate($namespace);
         self::nameValidate($name);
 
-        return new UUIDv8(self::namespaceCleanser($namespace), $name);
+        return new V8Builder($namespace, $name)->build();
     }
 
     private static function namespaceValidate(string $namespace):void
@@ -76,22 +82,18 @@ abstract class UUID implements UUIDInterface
 
     public static function Max():UUIDInterface
     {
-        return new UUIDMax();
+        return new UUIDValue(str_repeat(chr(255),16));
     }
 
     public static function Nil():UUIDInterface
     {
-        return new UUIDNil();
+        return new UUIDValue(str_repeat(chr(0),16));
     }
     private static function nameValidate(string $name):void
     {
         if($name===''){
             throw new \InvalidArgumentException('name cannot be empty');
         }
-    }
-    private static function namespaceCleanser(string $namespace):string
-    {
-        return trim(str_replace("-","",$namespace));
     }
 
     function toHex(): string
