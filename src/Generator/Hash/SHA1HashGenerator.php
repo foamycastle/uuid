@@ -11,7 +11,7 @@ namespace Foamycastle\UUID\Generator\Hash;
 
 use Foamycastle\UUID\HashGenerator;
 
-readonly class SHA1HashGenerator extends HashGenerator
+class SHA1HashGenerator extends HashGenerator
 {
     public const ALGO = 'sha1';
 }

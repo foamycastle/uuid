@@ -35,23 +35,32 @@ composer require foamycastle/uuid
 
 ### Time-based: v1, v6 and v7
 
-Each call to `UUID::V7()` (or `V1()`, `V6()`) starts a new, independent generator and returns its first UUID. To generate a series, keep the returned object and call `next()` on it. Each call gives a new UUID that sorts after the one before (v6 and v7):
+Each call to `UUID::V7()` (or `V1()`, `V6()`) starts a new, independent generator and returns one UUID:
 
 ```php
-$uuid = UUID::V7();
-echo $uuid;           // 01a28746-5dc2-7000-bd69-d2776b7d4eac
-echo $uuid->next();   // 01a28746-5dc2-7001-bd69-d2776b7d4eac
-echo $uuid->next();   // 01a28746-5dc2-7002-bd69-d2776b7d4eac
+echo UUID::V7();   // 01a287c3-b624-7000-be00-c1beaba1a12d
 ```
 
-The order is guaranteed only within one series. Two separate `UUID::V7()` calls made in the same millisecond are both unique, but they aren't guaranteed to sort in call order.
+To generate a series, create a builder and call `build()` on it repeatedly. Each builder keeps its own clock, counter and random state, and each call gives a new UUID that sorts after the one before (v6 and v7):
+
+```php
+use Foamycastle\UUID\Builder\V7Builder;
+
+$builder = new V7Builder();
+echo $builder->build();   // 01a287c3-b624-7000-be00-c1beaba1a12d
+echo $builder->build();   // 01a287c3-b624-7001-be00-c1beaba1a12d
+echo $builder->build();   // 01a287c3-b624-7002-be00-c1beaba1a12d
+```
+
+`V1Builder` and `V6Builder` work the same way. The order is guaranteed only within one builder. UUIDs from separate builders, or from separate `UUID::V7()` calls, are all unique, but they aren't guaranteed to sort in call order.
 
 ### Random: v4
 
 ```php
-echo UUID::V4();          // 63061dce-6012-4155-85f7-b8da69ab0f8c
-echo UUID::V4()->next();  // a new random UUID
+echo UUID::V4();   // 63061dce-6012-4155-85f7-b8da69ab0f8c
 ```
+
+Each call returns a new random UUID.
 
 ### Name-based: v3, v5 and v8
 
@@ -91,7 +100,7 @@ echo UUID::Max();  // ffffffff-ffff-ffff-ffff-ffffffffffff
 
 ## Output formats
 
-Every UUID implements `UUIDInterface`:
+Every factory and parsing method returns a `UUIDValue`, which implements `UUIDInterface`:
 
 ```php
 $uuid = UUID::fromString('f81d4fae-7dec-11d0-a765-00a0c91e6bf6');
@@ -113,13 +122,15 @@ All parsing methods return a `UUIDInterface`, and all of them check that the res
 ```php
 UUID::fromString('f81d4fae-7dec-11d0-a765-00a0c91e6bf6');
 UUID::fromString('F81D4FAE-7DEC-11D0-A765-00A0C91E6BF6');            // any letter case
-UUID::fromString('urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6');   // URN form
+UUID::fromURN('urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6');      // URN form (fromString accepts it too)
 UUID::fromHex('f81d4fae7dec11d0a76500a0c91e6bf6');                   // 32 hex digits
 UUID::fromBytes($sixteenBytes);                                       // 16 raw bytes, e.g. from a database
 UUID::fromInteger('329800735698586629295641978511506172918');        // decimal string
 ```
 
-A parsed UUID reports its version from its own bits through `getVersion()`. Calling `next()` on it returns the same UUID.
+A parsed UUID reports its version from its own bits through `getVersion()`.
+
+Use `fromInteger()` for the integer form. The other methods treat a string of digits as text, so `fromHex('12345678123441238123123456789012')` reads those digits as hex, not as a decimal number.
 
 ## Errors
 
@@ -130,9 +141,10 @@ Invalid input always throws. Nothing fails silently.
 | Text or bytes that aren't a UUID | `RuntimeException` |
 | Version 2 (DCE Security, which RFC 9562 leaves out) or 9–15, or version 0/15 bits on anything other than Nil or Max | `RuntimeException` |
 | A variant other than RFC 9562's `10` bits, except for Nil and Max | `RuntimeException` |
-| An empty namespace or name for v3, v5 or v8 | `InvalidArgumentException` |
-| A namespace that isn't 32 hex digits | `InvalidArgumentException` |
-| An integer outside 0 to 2¹²⁸ − 1, or empty | `InvalidArgumentException` |
+| An empty name for v3, v5 or v8 | `InvalidArgumentException` |
+| A namespace that isn't a valid UUID (empty, wrong length, not hex) | `RuntimeException` |
+| An integer above 2¹²⁸ − 1, empty, negative or with a decimal point | `InvalidArgumentException` |
+| Integer input that isn't a number at all, such as `abc` | `ValueError` (thrown by bcmath) |
 
 ## RFC 9562 compliance
 
@@ -145,7 +157,7 @@ The library is checked against every test vector in RFC 9562: A.1 (v1), A.2 (v3)
 - **v7 ordering.** A 12-bit counter follows the timestamp (§6.2, Method 1), and the random part is regenerated every millisecond. If more than 4,096 UUIDs are made in one millisecond, the timestamp moves ahead by 1 ms instead of repeating (§6.2).
 - **Clock going backwards.** If the system clock is set back, v6 and v7 keep issuing UUIDs that sort after the previous ones until the clock catches up (§6.2).
 
-Generators keep their state in memory, so ordering applies within one PHP process. UUIDs from different processes stay unique through their random parts.
+Each builder keeps its state in memory, so ordering applies within one builder in one PHP process. UUIDs from different builders or processes stay unique through their random parts.
 
 ## License
 

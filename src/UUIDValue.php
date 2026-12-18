@@ -13,17 +13,17 @@ use Foamycastle\UUID\UUID;
 
 class UUIDValue extends UUID
 {
-    protected final function __construct(string $chars)
+    public final function __construct(string $chars)
     {
         $strLen = strlen($chars);
         if ($strLen > 36) {
             $chars = strtolower($chars);
-            if(str_starts_with($chars,'urn')){
-                if(str_starts_with($chars,'urn:uuid:')){
+            if (str_starts_with($chars, 'urn')) {
+                if (str_starts_with($chars, 'urn:uuid:')) {
                     $chars = trim(substr($chars, 9));
                 }
                 $strLen = strlen($chars);
-            }else{
+            } else {
                 throw new \RuntimeException("Malformed UUID value string");
             }
         }
@@ -60,10 +60,6 @@ class UUIDValue extends UUID
             }
         }
     }
-    public static function fromBytes(string $bytes): UUIDInterface
-    {
-        parent::fromBytes($bytes);
-    }
 
     function getVersion(): int
     {
@@ -74,8 +70,4 @@ class UUIDValue extends UUID
         return ord($this->bytes[8])>>6;
     }
 
-    function next(): UUIDInterface
-    {
-        return $this;
-    }
 }

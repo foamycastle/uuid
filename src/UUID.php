@@ -11,87 +11,70 @@ namespace Foamycastle\UUID;
 
 
 use BcMath\Number;
+use Foamycastle\UUID\Builder\V1Builder;
+use Foamycastle\UUID\Builder\V3Builder;
+use Foamycastle\UUID\Builder\V4Builder;
+use Foamycastle\UUID\Builder\V5Builder;
+use Foamycastle\UUID\Builder\V6Builder;
+use Foamycastle\UUID\Builder\V7Builder;
+use Foamycastle\UUID\Builder\V8Builder;
 
 abstract class UUID implements UUIDInterface
 {
 
     protected string $bytes;
+    protected UUIDBuilderInterface $builder;
 
     public static function V1():UUIDInterface
     {
-        return new UUIDv1();
+        return new V1Builder()->build();
     }
 
     public static function V3(string $namespace, string $name):UUIDInterface
     {
-        self::namespaceValidate($namespace);
         self::nameValidate($name);
-
-        return new UUIDv3(self::namespaceCleanser($namespace), $name);
+        return new V3Builder($namespace, $name)->build();
     }
     public static function V4():UUIDInterface
     {
-        return new UUIDv4();
+        return new V4Builder()->build();
     }
 
     public static function V5(string $namespace, string $name):UUIDInterface
     {
-        self::namespaceValidate($namespace);
         self::nameValidate($name);
-
-        return new UUIDv5(self::namespaceCleanser($namespace), $name);
+        return new V5Builder($namespace, $name)->build();
     }
     public static function V6():UUIDInterface
     {
-        return new UUIDv6();
+        return new V6Builder()->build();
     }
     public static function V7():UUIDInterface
     {
-        return new UUIDv7();
+        return new V7Builder()->build();
     }
 
     public static function V8(string $namespace, string $name):UUIDInterface
     {
-        self::namespaceValidate($namespace);
         self::nameValidate($name);
 
-        return new UUIDv8(self::namespaceCleanser($namespace), $name);
-    }
-
-    private static function namespaceValidate(string $namespace):void
-    {
-        if($namespace===''){
-            throw new \InvalidArgumentException('namespace cannot be empty');
-        }
-        if(strlen($namespace)!==32){
-            $namespace = str_replace("-","",$namespace);
-            if(strlen($namespace)!==32) {
-                throw new \InvalidArgumentException('namespace must be 32 hex characters');
-            }
-        }
-        if(preg_match('/^[0-9a-fA-F]{32}\z/',$namespace)!=1){
-            throw new \InvalidArgumentException('hash generator namespace must be 32 hex characters');
-        }
+        return new V8Builder($namespace, $name)->build();
     }
 
     public static function Max():UUIDInterface
     {
-        return new UUIDMax();
+        return new UUIDValue(str_repeat(chr(255),16));
     }
 
     public static function Nil():UUIDInterface
     {
-        return new UUIDNil();
+        return new UUIDValue(str_repeat(chr(0),16));
     }
     private static function nameValidate(string $name):void
     {
         if($name===''){
             throw new \InvalidArgumentException('name cannot be empty');
         }
-    }
-    private static function namespaceCleanser(string $namespace):string
-    {
-        return trim(str_replace("-","",$namespace));
     }
 
     function toHex(): string
@@ -122,6 +105,15 @@ abstract class UUID implements UUIDInterface
         return "urn:uuid:".$this;
     }
 
+    function toInteger(): string
+    {
+        $n=new Number(0);
+        foreach (str_split($this->toBytes()) as $byte) {
+            $n = $n * 256 + ord($byte);
+        }
+        return $n;
+    }
+
     public static function fromString(string $chars):UUIDInterface
     {
 
@@ -141,9 +133,8 @@ abstract class UUID implements UUIDInterface
         if (bccomp($integer, '340282366920938463463374607431768211455') === 1) {
             throw new \InvalidArgumentException('Integer exceeds 128 bits');
         }
-
-        if ($integer==''){
-            throw new \InvalidArgumentException('integer cannot be empty');
+        if(preg_match('/^\d+$/', $integer) !== 1) {
+            throw new \InvalidArgumentException('Integer contains illegal characters');
         }
 
         $bytes = '';
@@ -154,12 +145,9 @@ abstract class UUID implements UUIDInterface
         }
         return new UUIDValue($bytes);
     }
-    function toInteger(): string
+
+    public static function fromURN(string $urn):UUIDInterface
     {
-        $n=new Number(0);
-        foreach (str_split($this->toBytes()) as $byte) {
-            $n = $n * 256 + ord($byte);
-        }
-        return $n;
+        return new UUIDValue($urn);
     }
 }

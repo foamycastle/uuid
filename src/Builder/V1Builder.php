@@ -2,38 +2,42 @@
 /*
  *  Author: Aaron Sollman
  *  Email:  unclepong@gmail.com
- *  Date:   12/15/26
- *  Time:   16:12
+ *  Date:   12/17/26
+ *  Time:   22:15
 */
 
 
-namespace Foamycastle\UUID;
+namespace Foamycastle\UUID\Builder;
 
 use Foamycastle\UUID\Generator\Counter\CounterGenerator;
 use Foamycastle\UUID\Generator\Strings\RandomInteger;
 use Foamycastle\UUID\Generator\Strings\RandomNode;
 use Foamycastle\UUID\Generator\Time\GregorianTimeV1;
 use Foamycastle\UUID\Trait\Stamp;
+use Foamycastle\UUID\UUIDBuilder;
+use Foamycastle\UUID\UUIDValue;
 
-class UUIDv1 extends UUID
+final class V1Builder extends UUIDBuilder
 {
     use Stamp;
-    private static GregorianTimeV1 $time;
-    private CounterGenerator $counter;
-    private static RandomNode $node;
-
-    protected final function __construct()
+    private readonly GregorianTimeV1 $time;
+    private readonly CounterGenerator $counter;
+    private readonly RandomNode $node;
+    /**
+     * @inheritDoc
+     */
+    protected function buildGenerators(): void
     {
         $this->counter = new CounterGenerator(0,0x3fff,new RandomInteger(0,0x3ffe)->generate()->getValue());
-        self::$node = new RandomNode(6,true)->generate();
-        self::$time = new GregorianTimeV1($this->counter, self::$node);
-        $this->next();
+        $this->node = new RandomNode(6,true)->generate();
+        $this->time = new GregorianTimeV1($this->counter, $this->node);
     }
-    public function next(): UUIDInterface
+
+    function build(): UUIDValue
     {
-        $timeBytes = self::$time->generate()->toBytes();
+        $timeBytes = $this->time->generate()->toBytes();
         $counterBytes = $this->counter->toBytes();
-        $nodeBytes = self::$node->toBytes();
+        $nodeBytes = $this->node->toBytes();
         $bytes = sprintf(
             "%s%s%s%s%s",
             substr($timeBytes, 4, 4),
@@ -42,16 +46,10 @@ class UUIDv1 extends UUID
             $counterBytes,
             $nodeBytes,
         );
-        $bytes[6] = $this->version($this->getVersion(), $bytes[6]);
+        $bytes[6] = $this->version(1, $bytes[6]);
         $bytes[8] = $this->variant(0b10, $bytes[8]);
         $this->bytes=$bytes;
-        return $this;
+        return new UUIDValue($this->bytes);
     }
-
-    function getVersion(): int
-    {
-        return 1;
-    }
-
 
 }
