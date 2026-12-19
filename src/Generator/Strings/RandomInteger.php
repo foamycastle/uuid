@@ -15,6 +15,9 @@ use Foamycastle\UUID\IntegerGenerator;
 use Random\Randomizer;
 use Random\Engine\Secure;
 
+/**
+ * Given an upper and low limit, generate a random integer within that range.
+ */
 class RandomInteger extends IntegerGenerator
 {
 

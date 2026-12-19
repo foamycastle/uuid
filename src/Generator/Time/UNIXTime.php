@@ -16,6 +16,9 @@ use Foamycastle\UUID\Generator\Counter\CounterGenerator;
 use Foamycastle\UUID\Generator\Strings\RandomNode;
 use Foamycastle\UUID\TimeGenerator;
 
+/**
+ * Generates UNIX time value integers for version 7 UUIDs
+ */
 class UNIXTime extends TimeGenerator
 {
     public function __construct(

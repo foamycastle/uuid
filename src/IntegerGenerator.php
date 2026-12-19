@@ -12,6 +12,9 @@ namespace Foamycastle\UUID;
 use BcMath\Number;
 use Foamycastle\UUID\Generator\DataGenerator;
 
+/**
+ * Base class for object that generate specific integer values
+ */
 abstract class IntegerGenerator implements DataGenerator
 {
     protected int $value;

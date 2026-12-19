@@ -13,6 +13,9 @@ use Foamycastle\UUID\Generator\DataGenerator;
 use Foamycastle\UUID\Generator\Strings\RandomInteger;
 use Foamycastle\UUID\IntegerGenerator;
 
+/**
+ * Acts as a sequential integer counter for many purposes
+ */
 class CounterGenerator extends IntegerGenerator
 {
     public const string PACK_FORMAT = "n*";

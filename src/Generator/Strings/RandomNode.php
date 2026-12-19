@@ -14,6 +14,11 @@ use Foamycastle\UUID\RandomGenerator;
 use Random\Engine\Secure;
 use Random\Randomizer;
 
+/**
+ * Given a bit length, generate a string of random bytes for the purpose of forming a random node.
+ * If the multicast argument is TRUE, set the multicast bit high on the randomly generated value.  The multicast bit is
+ * the LSB on the first byte of generated data.
+ */
 class RandomNode extends RandomGenerator
 {
     public function __construct(

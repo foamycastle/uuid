@@ -14,6 +14,10 @@ use Foamycastle\UUID\RandomGenerator;
 use Random\Engine\Secure;
 use Random\Randomizer;
 
+/**
+ * Given a value of bits, generate a string of bytes to the given width of bits.  Left over bits are
+ * stored in the last byte, shifted left into significance.
+ */
 class RandomField extends RandomGenerator
 {
     private Randomizer $randomizer;
