@@ -13,6 +13,9 @@ use Foamycastle\UUID\Generator\Counter\CounterGenerator;
 use Foamycastle\UUID\Generator\DataGenerator;
 use Foamycastle\UUID\Generator\Strings\RandomNode;
 
+/**
+ * Generates time values for version 1 UUID
+ */
 class GregorianTimeV1 extends AbstractGregorianTime
 {
     public function __construct(
@@ -32,29 +35,29 @@ class GregorianTimeV1 extends AbstractGregorianTime
         $now = self::TIME_CONSTANT + $secs + $usecs + $this->internalCounter->getValue();
 
         if(isset($this->time)){
-            if($this->time == $now){
-                $this->internalCounter->generate();
+            if($this->time == $now){                        //compares old time with newly calculated time
+                $this->internalCounter->generate();         //times are equal, increment internal sub-microsecond counter
             }else{
-                $this->internalCounter->reset();
+                $this->internalCounter->reset();            //times are not equal, reset the sub-microsecond counter
             }
         }
-        $this->time = $now;
+        $this->time = $now;                                 //record the calculated time
 
         if(isset($this->readTime)) {
-            if ($this->readTime >= $now) {
-                if($this->counter->isAtMaxSeededValue())
-                {
-                    $this->time = $this->readTime;
-                    $this->node->generate();
-                    $this->counter->resetRandom();
-                    return $this;
+            if ($this->readTime >= $now) {                  //compare another recorded time to newly calculated time
+                if($this->counter->isAtMaxSeededValue())    //check if UUID counter is at its max value
+            {                                               //if so..
+                    $this->time = $this->readTime;          //record the newly-calculated time
+                    $this->node->generate();                //generate a new node value
+                    $this->counter->resetRandom();          //reset the UUID counter to its minimum value
+                    return $this;                           //jump out
                 }else {
-                    $this->counter->generate();
+                    $this->counter->generate();             //if UUID counter is not at max, increment its value
                 }
             }
         }
 
-        $this->readTime = $this->time;
+        $this->readTime = $this->time;                      //record time
         return $this;
     }
 

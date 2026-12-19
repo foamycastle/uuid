@@ -17,6 +17,9 @@ use Foamycastle\UUID\Generator\DataGenerator;
 use Foamycastle\UUID\Generator\Strings\RandomNode;
 use Foamycastle\UUID\TimeGenerator;
 
+/**
+ * The base class for objects that generate Gregorian time value integers for versions 1 and 6
+ */
 abstract class AbstractGregorianTime extends TimeGenerator
 {
 

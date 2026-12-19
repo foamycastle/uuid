@@ -15,6 +15,9 @@ use Foamycastle\UUID\Generator\Counter\CounterGenerator;
 use Foamycastle\UUID\Generator\DataGenerator;
 use Foamycastle\UUID\Trait\Stamp;
 
+/**
+ * Base class for objects that generate time values
+ */
 abstract class TimeGenerator implements DataGenerator
 {
     use Stamp;

@@ -14,6 +14,9 @@ use Foamycastle\UUID\Generator\DataGenerator;
 use Random\Engine\Secure;
 use Random\Randomizer;
 
+/**
+ * Base class for object that generate string of random values
+ */
 abstract class RandomGenerator implements DataGenerator
 {
 

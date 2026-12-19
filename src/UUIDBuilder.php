@@ -11,6 +11,9 @@ namespace Foamycastle\UUID;
 
 use Foamycastle\UUID\Generator\DataGenerator;
 
+/**
+ * Base class for any UUID Builder class
+ */
 abstract class UUIDBuilder implements UUIDBuilderInterface
 {
     protected string $bytes;

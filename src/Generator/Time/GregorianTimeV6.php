@@ -18,6 +18,9 @@ use Foamycastle\UUID\Generator\Strings\RandomNode;
 use Foamycastle\UUID\RandomGenerator;
 use Foamycastle\UUID\TimeGenerator;
 
+/**
+ * Generates time values for version 6 UUIDs
+ */
 class GregorianTimeV6 extends AbstractGregorianTime
 {
 
